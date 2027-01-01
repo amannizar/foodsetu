@@ -1,5 +1,5 @@
 # Render Blueprint — FoodSetu backend (Docker web service, free plan)
-# Frontend is deployed separately on Vercel; database on Aiven MySQL (free).
+# Frontend is deployed separately on Vercel; database on TiDB Cloud Starter MySQL (free).
 services:
   - type: web
     name: foodsetu-backend
@@ -10,7 +10,7 @@ services:
     healthCheckPath: /api/v1/stats/public
     envVars:
       - key: DB_URL
-        sync: false # jdbc:mysql://<aiven-host>:<port>/foodsetu?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+        sync: false # jdbc:mysql://<tidb-host>:<port>/foodsetu?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
       - key: DB_USERNAME
         sync: false
       - key: DB_PASSWORD

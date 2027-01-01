@@ -5,7 +5,8 @@
 <!-- Add screenshots here after deployment: home page, browse page, claim success -->
 <!-- ![Browse page](docs/browse.png) -->
 
-**Live demo:** _add your deployed link here_
+**Live demo:** https://foodsetu-black.vercel.app  
+_(Free-tier hosting: the backend sleeps when idle, so the first load can take ~50 seconds to wake up.)_
 **Demo accounts** (password for all: `demo123`):
 
 | Role | Email |
@@ -170,11 +171,13 @@ cd backend
 mvn test   # ClaimService unit tests (Mockito, no database needed)
 ```
 
-## Deployment (Render + Vercel + Aiven)
+## Deployment (Render + Vercel + TiDB Cloud)
 
-1. **MySQL on Aiven** (free tier): create a MySQL service, note host/port/database/username/password. Build the JDBC URL:
-   `jdbc:mysql://<host>:<port>/foodsetu?useSSL=true&serverTimezone=Asia/Kolkata`
-2. **Backend on Render**: new Web Service from this repo, root directory `backend`, build command `mvn -DskipTests package`, start command `java -jar target/foodsetu-backend-1.0.0.jar`. Environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (long random), `CORS_ALLOWED_ORIGINS=https://<your-frontend>.vercel.app`. Render sets `PORT` automatically; the app already reads it.
+Live deployment: frontend on Vercel, backend Docker service on Render, MySQL-compatible database on TiDB Cloud Starter (free).
+
+1. **MySQL on TiDB Cloud** (Starter, free): create a cluster and a `foodsetu` database, note host/port/username/password. Build the JDBC URL:
+   `jdbc:mysql://<host>:4000/foodsetu?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata`
+2. **Backend on Render**: use the `render.yaml` Blueprint in this repo (Docker runtime, root directory `backend`, `backend/Dockerfile`). Environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (long random), `CORS_ALLOWED_ORIGINS=https://<your-frontend>.vercel.app`. Render sets `PORT` automatically; the app already reads it.
 3. **Frontend on Vercel**: import the repo, root directory `frontend`, framework preset Vite. Environment variable `VITE_API_BASE_URL=https://<your-backend>.onrender.com/api/v1`.
 4. **Verify**: open the frontend in an incognito window, log in with the demo accounts, post → claim → verify pickup. Note Render's free tier sleeps when idle; the first request can take ~50 seconds (the UI shows a "server may be waking up" message).
 
