@@ -61,7 +61,11 @@ public class SeedData implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         if (userRepository.count() > 0) {
-            return; // already seeded (or real data exists) - never overwrite
+            // Already seeded. Demo listings expire within hours, so on a
+            // later restart add a fresh batch if none are live anymore -
+            // otherwise the public demo browse page would look empty.
+            refreshDemoListingsIfStale();
+            return;
         }
         log.info("Seeding FoodSetu demo data...");
         LocalDateTime now = LocalDateTime.now();
@@ -84,6 +88,42 @@ public class SeedData implements CommandLineRunner {
         saveUser("New Hope Foundation", "newhope@demo.com", password,
                 "9000000007", Role.RECEIVER, "New Hope Foundation", "Yelahanka", false);
 
+        seedAvailableListings(hostel, hotel, pg, now);
+
+        // --- One already-claimed listing (donor can verify code 123456) ---
+        FoodListing claimed = saveListing(hostel, "Pongal + Vada", FoodType.VEG, 80,
+                now.minusMinutes(45), now.plusHours(2).plusMinutes(45),
+                "Hebbal", "Sunrise Hostel, 12th Cross, Hebbal",
+                "Function surplus, large quantity.",
+                ListingStatus.CLAIMED);
+        Claim activeClaim = new Claim();
+        activeClaim.setListing(claimed);
+        activeClaim.setReceiver(ngo);
+        activeClaim.setPickupCodeHash(pickupCodeUtil.hash("123456"));
+        activeClaim.setStatus(ClaimStatus.ACTIVE);
+        claimRepository.save(activeClaim);
+
+        // --- Completed pickups so impact stats show real numbers ---
+        completePickup(hotel, kitchen, "Veg Meals (Sadya)", FoodType.VEG, 120,
+                now.minusDays(1), "Koramangala");
+        completePickup(pg, ngo, "Rice + Dal + Sabzi", FoodType.VEG, 55,
+                now.minusDays(2), "Whitefield");
+        completePickup(hostel, ngo, "Chicken Biryani", FoodType.NON_VEG, 90,
+                now.minusDays(3), "Hebbal");
+
+        // --- One expired listing (history stays visible to the donor) ---
+        saveListing(pg, "Upma + Coffee", FoodType.VEG, 20,
+                now.minusHours(8), now.minusHours(5),
+                "Whitefield", "Green View PG, ITPL Main Road, Whitefield",
+                null, ListingStatus.EXPIRED);
+
+        log.info("Seed data ready. Demo logins: donor@demo.com / ngo@demo.com / "
+                + "admin@demo.com (password: demo123). Admin id={}", admin.getId());
+    }
+
+
+    /** The 7 demo listings shown on the browse page, expiry relative to now. */
+    private void seedAvailableListings(User hostel, User hotel, User pg, LocalDateTime now) {
         // --- Available listings with live countdowns ---
         saveListing(hostel, "Veg Biryani + Raita", FoodType.VEG, 60,
                 now.minusHours(1), now.plusMinutes(55),
@@ -118,36 +158,28 @@ public class SeedData implements CommandLineRunner {
                 "Indiranagar", "Malabar Hotel branch, 100 Feet Road, Indiranagar",
                 "Kerala style, packed meals.",
                 ListingStatus.AVAILABLE);
+    }
 
-        // --- One already-claimed listing (donor can verify code 123456) ---
-        FoodListing claimed = saveListing(hostel, "Pongal + Vada", FoodType.VEG, 80,
-                now.minusMinutes(45), now.plusHours(2).plusMinutes(45),
-                "Hebbal", "Sunrise Hostel, 12th Cross, Hebbal",
-                "Function surplus, large quantity.",
-                ListingStatus.CLAIMED);
-        Claim activeClaim = new Claim();
-        activeClaim.setListing(claimed);
-        activeClaim.setReceiver(ngo);
-        activeClaim.setPickupCodeHash(pickupCodeUtil.hash("123456"));
-        activeClaim.setStatus(ClaimStatus.ACTIVE);
-        claimRepository.save(activeClaim);
-
-        // --- Completed pickups so impact stats show real numbers ---
-        completePickup(hotel, kitchen, "Veg Meals (Sadya)", FoodType.VEG, 120,
-                now.minusDays(1), "Koramangala");
-        completePickup(pg, ngo, "Rice + Dal + Sabzi", FoodType.VEG, 55,
-                now.minusDays(2), "Whitefield");
-        completePickup(hostel, ngo, "Chicken Biryani", FoodType.NON_VEG, 90,
-                now.minusDays(3), "Hebbal");
-
-        // --- One expired listing (history stays visible to the donor) ---
-        saveListing(pg, "Upma + Coffee", FoodType.VEG, 20,
-                now.minusHours(8), now.minusHours(5),
-                "Whitefield", "Green View PG, ITPL Main Road, Whitefield",
-                null, ListingStatus.EXPIRED);
-
-        log.info("Seed data ready. Demo logins: donor@demo.com / ngo@demo.com / "
-                + "admin@demo.com (password: demo123). Admin id={}", admin.getId());
+    /**
+     * If every demo listing has expired (app restarted days later), add a
+     * fresh batch using the existing demo donor accounts. Real user data
+     * is never touched: this only runs when the demo donors exist and no
+     * live AVAILABLE listing remains.
+     */
+    private void refreshDemoListingsIfStale() {
+        long live = listingRepository.countByStatusAndExpiresAtAfter(
+                ListingStatus.AVAILABLE, LocalDateTime.now());
+        if (live > 0) {
+            return;
+        }
+        var hostel = userRepository.findByEmail("donor@demo.com");
+        var hotel = userRepository.findByEmail("hotel@demo.com");
+        var pg = userRepository.findByEmail("pg@demo.com");
+        if (hostel.isEmpty() || hotel.isEmpty() || pg.isEmpty()) {
+            return; // not a demo database - leave it alone
+        }
+        log.info("No live demo listings left - seeding a fresh batch...");
+        seedAvailableListings(hostel.get(), hotel.get(), pg.get(), LocalDateTime.now());
     }
 
     private User saveUser(String name, String email, String passwordHash, String phone,

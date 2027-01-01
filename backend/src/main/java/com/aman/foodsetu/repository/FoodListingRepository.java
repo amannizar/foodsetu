@@ -66,6 +66,9 @@ public interface FoodListingRepository extends JpaRepository<FoodListing, Long> 
 
     long countByStatus(ListingStatus status);
 
+    /** Live listings still inside their safe window (demo freshness check). */
+    long countByStatusAndExpiresAtAfter(ListingStatus status, LocalDateTime time);
+
     /** Total servings across all listings in a given status (e.g. rescued food). */
     @Query("SELECT COALESCE(SUM(f.servings), 0) FROM FoodListing f WHERE f.status = :status")
     long sumServingsByStatus(@Param("status") ListingStatus status);

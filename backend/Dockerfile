@@ -13,5 +13,8 @@ WORKDIR /app
 COPY --from=build /app/target/foodsetu-backend-1.0.0.jar app.jar
 # Render free tier has 512 MB RAM — cap the JVM heap so it does not OOM
 ENV JAVA_TOOL_OPTIONS="-Xmx384m -Xms128m"
+# App times are India local time; without this the container runs in UTC
+# and listing countdowns look expired to Indian users.
+ENV TZ=Asia/Kolkata
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
