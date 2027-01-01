@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { claimListing } from '../api/claimApi.js';
 import { getListing } from '../api/listingApi.js';
 import CountdownTimer from '../components/CountdownTimer.jsx';
+import { ServingsIcon, ShieldIcon } from '../components/Icons.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { foodTypeLabel } from '../constants.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -52,7 +53,7 @@ export default function ListingDetail() {
   if (loading) {
     return (
       <main className="page">
-        <p className="muted">Loading listing… (server may be waking up)</p>
+        <p className="loading-state"><span className="spinner" aria-hidden="true" />Loading listing… (server may be waking up)</p>
       </main>
     );
   }
@@ -68,12 +69,14 @@ export default function ListingDetail() {
   const isAvailable = listing.status === 'AVAILABLE';
 
   return (
-    <main className="page page-narrow">
+    <main className="page">
       <Link to="/browse" className="back-link">← Back to browse</Link>
 
+      <div className="detail-layout">
       <article className="card detail-card">
         <div className="card-top">
           <span className={`food-badge food-${listing.foodType.toLowerCase()}`}>
+            <span className="food-dot" aria-hidden="true" />
             {foodTypeLabel(listing.foodType)}
           </span>
           <StatusBadge status={listing.status} />
@@ -81,7 +84,7 @@ export default function ListingDetail() {
         </div>
 
         <h1>{listing.foodName}</h1>
-        <p className="detail-servings">{listing.servings} servings</p>
+        <p className="detail-servings"><ServingsIcon />{listing.servings} servings</p>
 
         <dl className="detail-list">
           <div>
@@ -115,6 +118,15 @@ export default function ListingDetail() {
         <p className="muted">
           The donor&apos;s phone number is shared after you claim, so donors
           are not spammed by browsers.
+        </p>
+      </article>
+
+      <aside className="card claim-panel" aria-label="Claim this food">
+        <span className="eyebrow">Collect this food</span>
+        <h2>Claim panel</h2>
+        <p className="muted">
+          <ShieldIcon /> First verified NGO to claim wins — the backend
+          guarantees a listing is claimed exactly once.
         </p>
 
         {claimError && <p className="alert alert-error">{claimError}</p>}
@@ -156,7 +168,8 @@ export default function ListingDetail() {
             {claiming ? 'Claiming…' : 'Claim this food'}
           </button>
         )}
-      </article>
+      </aside>
+      </div>
     </main>
   );
 }

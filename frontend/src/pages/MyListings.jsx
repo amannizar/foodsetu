@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { myStats } from '../api/adminApi.js';
 import { verifyPickup } from '../api/claimApi.js';
 import { cancelListing, myListings } from '../api/listingApi.js';
+import { BowlIcon } from '../components/Icons.jsx';
 import ListingCard from '../components/ListingCard.jsx';
 import { getErrorMessage } from '../utils/format.js';
 
@@ -72,7 +73,11 @@ export default function MyListings() {
 
   return (
     <main className="page">
-      <h1>My listings</h1>
+      <div className="page-head">
+        <span className="eyebrow">Donor dashboard</span>
+        <h1>My listings</h1>
+        <p className="muted">Your surplus posts, their status, and pickup verification.</p>
+      </div>
 
       {stats && (
         <div className="stats-row">
@@ -89,10 +94,11 @@ export default function MyListings() {
 
       {message && <p className="alert alert-success">{message}</p>}
       {error && <p className="alert alert-error">{error}</p>}
-      {loading && <p className="muted">Loading your listings…</p>}
+      {loading && <p className="loading-state"><span className="spinner" aria-hidden="true" />Loading your listings…</p>}
 
       {!loading && listings.length === 0 && (
         <div className="empty-state card">
+          <span className="empty-icon"><BowlIcon /></span>
           <h2>No listings yet</h2>
           <p className="muted">Post your first surplus and nearby NGOs will see it.</p>
           <Link to="/create" className="btn btn-primary">Post surplus food</Link>

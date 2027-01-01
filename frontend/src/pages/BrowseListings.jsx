@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { browseListings } from '../api/listingApi.js';
 import FilterBar from '../components/FilterBar.jsx';
+import { BowlIcon } from '../components/Icons.jsx';
 import ListingCard from '../components/ListingCard.jsx';
 import { getErrorMessage } from '../utils/format.js';
 
@@ -43,11 +44,14 @@ export default function BrowseListings() {
 
   return (
     <main className="page">
-      <h1>Available surplus food</h1>
-      <p className="muted">
-        Sorted by expiry — most urgent first. Claim quickly, cooked food
-        has a short safe window.
-      </p>
+      <div className="page-head">
+        <span className="eyebrow">Live listings</span>
+        <h1>Available surplus food</h1>
+        <p className="muted">
+          Sorted by expiry — most urgent first. Claim quickly, cooked food
+          has a short safe window.
+        </p>
+      </div>
 
       <FilterBar filters={filters} onChange={handleFilterChange} />
 
@@ -60,10 +64,11 @@ export default function BrowseListings() {
         </div>
       )}
 
-      {loading && <p className="muted">Loading listings… (server may be waking up)</p>}
+      {loading && <p className="loading-state"><span className="spinner" aria-hidden="true" />Loading listings… (server may be waking up)</p>}
 
       {!loading && !error && result && result.content.length === 0 && (
         <div className="empty-state card">
+          <span className="empty-icon"><BowlIcon /></span>
           <h2>No food available with these filters</h2>
           <p className="muted">
             Try a different area, or check back soon — new surplus is posted

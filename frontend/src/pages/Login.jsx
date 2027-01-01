@@ -6,9 +6,9 @@ import { getErrorMessage } from '../utils/format.js';
 
 // Demo accounts created by the backend seed data (password: demo123).
 const DEMO_ACCOUNTS = [
-  { label: 'Donor demo', email: 'donor@demo.com' },
-  { label: 'NGO demo', email: 'ngo@demo.com' },
-  { label: 'Admin demo', email: 'admin@demo.com' },
+  { label: 'Donor demo', email: 'donor@demo.com', hint: 'Post & manage surplus' },
+  { label: 'NGO demo', email: 'ngo@demo.com', hint: 'Browse & claim food' },
+  { label: 'Admin demo', email: 'admin@demo.com', hint: 'Verify organisations' },
 ];
 
 export default function Login() {
@@ -43,8 +43,12 @@ export default function Login() {
 
   return (
     <main className="page page-narrow">
-      <h1>Login</h1>
-      <form className="form card" onSubmit={handleSubmit}>
+      <form className="form card form-card" onSubmit={handleSubmit}>
+        <div className="form-head">
+          <span className="eyebrow">Welcome back</span>
+          <h1>Login</h1>
+          <p>Donors, NGOs and admins sign in here.</p>
+        </div>
         <label>
           Email
           <input
@@ -84,11 +88,13 @@ export default function Login() {
             <button
               key={account.email}
               type="button"
-              className="btn btn-outline"
+              className="demo-chip"
               disabled={submitting}
               onClick={() => doLogin(account.email, 'demo123')}
             >
-              {account.label}
+              <strong>{account.label}</strong>
+              <span>{account.hint}</span>
+              <span>{account.email}</span>
             </button>
           ))}
         </div>

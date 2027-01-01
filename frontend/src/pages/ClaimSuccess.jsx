@@ -1,4 +1,5 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { CheckIcon } from '../components/Icons.jsx';
 import { formatDateTime } from '../utils/format.js';
 
 // Shown right after a successful claim. The pickup code appears here
@@ -15,6 +16,7 @@ export default function ClaimSuccess() {
   return (
     <main className="page page-narrow">
       <article className="card success-card">
+        <span className="success-icon"><CheckIcon /></span>
         <h1>Claim successful</h1>
         <p>
           You claimed <strong>{claim.foodName}</strong> ({claim.servings}{' '}
@@ -47,8 +49,8 @@ export default function ClaimSuccess() {
         </p>
 
         <div className="hero-actions">
-          <Link to="/my-claims" className="btn btn-primary">Go to My Claims</Link>
-          <Link to="/browse" className="btn btn-outline">Browse more food</Link>
+          <Link to="/my-claims" className="btn btn-primary btn-large">Go to My Claims</Link>
+          <Link to="/browse" className="btn btn-outline btn-large">Browse more food</Link>
         </div>
       </article>
     </main>

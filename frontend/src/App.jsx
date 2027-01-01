@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { LogoMark } from './components/Icons.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import AdminPanel from './pages/AdminPanel.jsx';
@@ -68,10 +69,17 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <footer className="footer">
-        <p>
-          FoodSetu — surplus food rescue for Bengaluru. Built with Java,
-          Spring Boot, React and MySQL.
-        </p>
+        <div className="footer-inner">
+          <span className="brand">
+            <span className="brand-mark"><LogoMark /></span>
+            <span>FoodSetu</span>
+          </span>
+          <p>
+            Surplus food rescue for Bengaluru — connecting hotels, hostels
+            and PGs with verified NGOs before good food goes to waste.
+          </p>
+          <span className="footer-stack">Java · Spring Boot · React · MySQL</span>
+        </div>
       </footer>
     </div>
   );

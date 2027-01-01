@@ -48,7 +48,11 @@ export default function Register() {
 
   return (
     <main className="page page-narrow">
-      <h1>Create your account</h1>
+      <div className="page-head">
+        <span className="eyebrow">Join FoodSetu</span>
+        <h1>Create your account</h1>
+        <p className="muted">Two minutes to set up. Choose how you will use FoodSetu:</p>
+      </div>
 
       <div className="role-toggle" role="group" aria-label="Account type">
         <button
@@ -76,7 +80,7 @@ export default function Register() {
         </p>
       )}
 
-      <form className="form card" onSubmit={handleSubmit}>
+      <form className="form card form-card" onSubmit={handleSubmit}>
         <label>
           Your name
           <input required value={form.name}

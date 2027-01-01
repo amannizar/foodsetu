@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { pendingReceivers, publicStats, verifyReceiver } from '../api/adminApi.js';
+import { BuildingIcon, CheckIcon, MailIcon, PhoneIcon } from '../components/Icons.jsx';
 import { getErrorMessage } from '../utils/format.js';
 
 // Admin: platform totals + verify receiver organisations.
@@ -48,7 +49,11 @@ export default function AdminPanel() {
 
   return (
     <main className="page">
-      <h1>Admin panel</h1>
+      <div className="page-head">
+        <span className="eyebrow">Platform admin</span>
+        <h1>Admin panel</h1>
+        <p className="muted">Platform impact and the receiver verification queue.</p>
+      </div>
 
       {stats && (
         <div className="stats-row">
@@ -73,11 +78,13 @@ export default function AdminPanel() {
 
       {message && <p className="alert alert-success">{message}</p>}
       {error && <p className="alert alert-error">{error}</p>}
-      {loading && <p className="muted">Loading admin data…</p>}
+      {loading && <p className="loading-state"><span className="spinner" aria-hidden="true" />Loading admin data…</p>}
 
       <h2>Receivers awaiting verification</h2>
       {!loading && pending.length === 0 && (
         <div className="empty-state card">
+          <span className="empty-icon"><CheckIcon /></span>
+          <h2>All caught up</h2>
           <p className="muted">No pending receivers. All organisations are verified.</p>
         </div>
       )}
@@ -88,11 +95,20 @@ export default function AdminPanel() {
             <h3 className="listing-title">
               {receiver.organisation || receiver.name}
             </h3>
-            <p className="listing-meta">Contact: {receiver.name}</p>
-            <p className="listing-meta">{receiver.email}</p>
             <p className="listing-meta">
-              {receiver.phone}
-              {receiver.area ? ` · ${receiver.area}` : ''}
+              <BuildingIcon />
+              <span>Contact: {receiver.name}</span>
+            </p>
+            <p className="listing-meta">
+              <MailIcon />
+              <span>{receiver.email}</span>
+            </p>
+            <p className="listing-meta">
+              <PhoneIcon />
+              <span>
+                {receiver.phone}
+                {receiver.area ? ` · ${receiver.area}` : ''}
+              </span>
             </p>
             <button
               type="button"

@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { LogoMark } from './Icons.jsx';
 
 // Top navigation. Links change with the user's role:
 // donors see Create + My Listings, receivers see My Claims,
@@ -15,9 +16,12 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <Link to="/" className="brand">
-        <span className="brand-mark">FS</span>
-        <span>FoodSetu</span>
+      <Link to="/" className="brand" aria-label="FoodSetu home">
+        <span className="brand-mark"><LogoMark /></span>
+        <span>
+          FoodSetu
+          <span className="brand-tag">Surplus Food Rescue</span>
+        </span>
       </Link>
 
       <nav className="nav-links">

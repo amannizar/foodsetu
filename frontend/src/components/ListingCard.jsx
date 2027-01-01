@@ -3,6 +3,7 @@ import CountdownTimer from './CountdownTimer.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { foodTypeLabel } from '../constants.js';
 import { formatDateTime } from '../utils/format.js';
+import { BuildingIcon, ClockIcon, PinIcon, ServingsIcon } from './Icons.jsx';
 
 // One food listing as a card. Used on Browse and My Listings.
 // Note: no donor phone here - the backend never sends it before a claim.
@@ -11,6 +12,7 @@ export default function ListingCard({ listing, showStatus = false, children }) {
     <article className="card listing-card">
       <div className="card-top">
         <span className={`food-badge food-${listing.foodType.toLowerCase()}`}>
+          <span className="food-dot" aria-hidden="true" />
           {foodTypeLabel(listing.foodType)}
         </span>
         <CountdownTimer expiresAt={listing.expiresAt} />
@@ -21,14 +23,21 @@ export default function ListingCard({ listing, showStatus = false, children }) {
       </h3>
 
       <p className="listing-meta">
-        <strong>{listing.servings}</strong> servings · {listing.pickupArea}
+        <ServingsIcon />
+        <span><strong>{listing.servings}</strong> servings</span>
+        <PinIcon />
+        <span>{listing.pickupArea}</span>
       </p>
       <p className="listing-meta">
-        By {listing.donorOrganisation || listing.donorName}
+        <BuildingIcon />
+        <span>By {listing.donorOrganisation || listing.donorName}</span>
       </p>
       <p className="listing-meta muted">
-        Prepared {formatDateTime(listing.preparedAt)} · Expires{' '}
-        {formatDateTime(listing.expiresAt)}
+        <ClockIcon />
+        <span>
+          Prepared {formatDateTime(listing.preparedAt)} · Expires{' '}
+          {formatDateTime(listing.expiresAt)}
+        </span>
       </p>
 
       {showStatus && (

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { myStats } from '../api/adminApi.js';
 import { cancelClaim, myClaims } from '../api/claimApi.js';
 import CountdownTimer from '../components/CountdownTimer.jsx';
+import { BowlIcon, BuildingIcon, ClockIcon, PhoneIcon, PinIcon, ServingsIcon } from '../components/Icons.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { foodTypeLabel } from '../constants.js';
 import { formatDateTime, getErrorMessage } from '../utils/format.js';
@@ -63,7 +64,11 @@ export default function MyClaims() {
 
   return (
     <main className="page">
-      <h1>My claims</h1>
+      <div className="page-head">
+        <span className="eyebrow">Receiver dashboard</span>
+        <h1>My claims</h1>
+        <p className="muted">Food you have claimed, donor contact, and your pickup codes.</p>
+      </div>
 
       {stats && !stats.verified && (
         <p className="alert alert-info">
@@ -87,10 +92,11 @@ export default function MyClaims() {
 
       {message && <p className="alert alert-success">{message}</p>}
       {error && <p className="alert alert-error">{error}</p>}
-      {loading && <p className="muted">Loading your claims…</p>}
+      {loading && <p className="loading-state"><span className="spinner" aria-hidden="true" />Loading your claims…</p>}
 
       {!loading && claims.length === 0 && (
         <div className="empty-state card">
+          <span className="empty-icon"><BowlIcon /></span>
           <h2>No claims yet</h2>
           <p className="muted">Browse available surplus and claim what you can collect.</p>
           <Link to="/browse" className="btn btn-primary">Browse food</Link>
@@ -102,6 +108,7 @@ export default function MyClaims() {
           <article key={claim.id} className="card listing-card">
             <div className="card-top">
               <span className={`food-badge food-${claim.foodType.toLowerCase()}`}>
+                <span className="food-dot" aria-hidden="true" />
                 {foodTypeLabel(claim.foodType)}
               </span>
               <StatusBadge status={claim.status} />
@@ -112,16 +119,29 @@ export default function MyClaims() {
 
             <h3 className="listing-title">{claim.foodName}</h3>
             <p className="listing-meta">
-              <strong>{claim.servings}</strong> servings · {claim.pickupArea}
+              <ServingsIcon />
+              <span><strong>{claim.servings}</strong> servings</span>
+              <PinIcon />
+              <span>{claim.pickupArea}</span>
             </p>
             <p className="listing-meta">
-              From {claim.donorOrganisation || claim.donorName} ·{' '}
+              <BuildingIcon />
+              <span>From {claim.donorOrganisation || claim.donorName}</span>
+            </p>
+            <p className="listing-meta">
+              <PhoneIcon />
               <a href={`tel:${claim.donorPhone}`}>{claim.donorPhone}</a>
             </p>
-            <p className="listing-meta muted">{claim.pickupAddress}</p>
             <p className="listing-meta muted">
-              Claimed {formatDateTime(claim.claimedAt)} · Collect before{' '}
-              {formatDateTime(claim.expiresAt)}
+              <PinIcon />
+              <span>{claim.pickupAddress}</span>
+            </p>
+            <p className="listing-meta muted">
+              <ClockIcon />
+              <span>
+                Claimed {formatDateTime(claim.claimedAt)} · Collect before{' '}
+                {formatDateTime(claim.expiresAt)}
+              </span>
             </p>
 
             {claim.status === 'ACTIVE' && (

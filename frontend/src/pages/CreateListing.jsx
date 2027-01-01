@@ -69,12 +69,15 @@ export default function CreateListing() {
 
   return (
     <main className="page page-narrow">
-      <h1>Post surplus food</h1>
-      <p className="muted">
-        Verified NGOs nearby will see this immediately, most urgent first.
-      </p>
+      <div className="page-head">
+        <span className="eyebrow">Donor</span>
+        <h1>Post surplus food</h1>
+        <p className="muted">
+          Verified NGOs nearby will see this immediately, most urgent first.
+        </p>
+      </div>
 
-      <form className="form card" onSubmit={handleSubmit}>
+      <form className="form card form-card" onSubmit={handleSubmit}>
         <label>
           Food name
           <input required value={form.foodName}
