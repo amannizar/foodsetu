@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+target/
+*.class
+
+# Node / Vite
+node_modules/
+dist/
+
+# IDEs and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Logs
+*.log
